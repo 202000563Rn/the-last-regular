@@ -1,0 +1,4 @@
+{
+  "folders": [{ "name": "The Last Regular", "path": "." }],
+  "settings": { "files.eol": "\n", "search.exclude": { "dist": true, "package-lock.json": true } }
+}
