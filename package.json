@@ -1,0 +1,32 @@
+{
+  "name": "the-last-regular",
+  "version": "1.0.0",
+  "description": "The Last Regular: an online two-player game of individual decisions and collective consequences.",
+  "scripts": {
+    "dev": "vite",
+    "dev:online": "node dev/server.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:online": "playwright test",
+    "board:sync": "node scripts/sync-board.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/im-fell-double-pica": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.66.0",
+    "pg": "^8.23.1",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

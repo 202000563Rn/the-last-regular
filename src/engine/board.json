@@ -1,0 +1,13 @@
+{
+  "id": "last-regular-5x5",
+  "confirmed": false,
+  "rulesVersion": "1.0",
+  "legend": { "#": "full-price block", "o": "discount block" },
+  "rows": [
+    "##o##",
+    "#o#oo",
+    "o##o#",
+    "#o##o",
+    "oo#oo"
+  ]
+}
