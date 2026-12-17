@@ -6,6 +6,7 @@ import { C, disc, line, path, ring, square } from './ink.js';
 import { cover } from './cover.js';
 import { plateSvg, platePng, save, verdict, word } from './plate.js';
 import { call, follow, onlineReady } from './net.js';
+import { botMove } from './bot.js';
 
 const app = document.querySelector('#app');
 const $ = (s, r = document) => r.querySelector(s);
@@ -52,8 +53,9 @@ function landing() {
       <p class="lede serif">A game of individual decisions and collective consequences.</p>
       <nav aria-label="Play">
         <button class="main" data-a="create">Create online game</button>
+        <a class="main" href="#/bot">Play against the computer</a>
         <form class="join" hidden><label for="code">Room code or invitation link</label><div class="row"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="main">Join</button></div></form>
-        <div class="row"><button class="text" data-a="join">Join online game</button><a class="text" href="#/local">Play locally</a><a class="text" href="#/learn">How to play</a></div>
+        <div class="row"><button class="text" data-a="join">Join online game</button><a class="text" href="#/local">Play with someone next to you</a><a class="text" href="#/learn">How to play</a></div>
         ${last ? `<a class="text" href="#/r/${esc(last)}">Return to game ${esc(last)}</a>` : ''}
         <p class="status" role="status"></p>${provisional}
       </nav></main>`);
@@ -133,6 +135,40 @@ function local() {
     });
     $('[data-a=restart]', t.el).onclick = () => { list = []; store.set('local', []); start(); };
     if (list.length) t.sync(list);
+  };
+  start();
+}
+
+function bot() {
+  let list = store.get('bot') ?? [];
+  try { positions(list); } catch { list = []; }
+  const AI = 'gold', HUMAN = 'blue';
+  const names = () => ({ blue: { name: 'You' }, gold: { name: 'Computer', note: 'Opponent' } });
+  let t;
+  const scheduleBot = () => {
+    const g = positions(list).at(-1);
+    if (g.over || g.turn !== AI) return;
+    setTimeout(() => {
+      const current = positions(list).at(-1);
+      if (current.over || current.turn !== AI) return;
+      const site = botMove(current, AI);
+      if (site == null) return;
+      list = [...list, site];
+      store.set('bot', list);
+      t.sync(list);
+      scheduleBot();
+    }, 1500);
+  };
+  const start = () => {
+    t = table({
+      me: HUMAN,
+      names,
+      top: '<button class="text" data-a="restart">Start over</button>',
+      onMove: (s) => { list = [...list, s]; store.set('bot', list); t.sync(list); scheduleBot(); },
+      finish: (g) => { store.set('bot', []); results(g, { blue: 'You', gold: 'Computer' }, { again: () => { list = []; start(); } }); },
+    });
+    $('[data-a=restart]', t.el).onclick = () => { list = []; store.set('bot', []); start(); };
+    if (list.length) { t.sync(list); scheduleBot(); }
   };
   start();
 }
@@ -282,7 +318,7 @@ function route() {
   const [, a = '', b = ''] = location.hash.replace(/^#/, '').split('/');
   if (a === 'r' && /^[A-Za-z0-9]{6}$/.test(b)) return online(b.toUpperCase());
   if (a === 'g') return sharedGame(b);
-  ({ local, learn, rules }[a] ?? landing)();
+  ({ local, bot, learn, rules }[a] ?? landing)();
 }
 addEventListener('hashchange', route);
 route();
